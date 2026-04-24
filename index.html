@@ -3,230 +3,234 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>iPlus200 | Infinite Vitality</title>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <title>iPlus200 | Reactive Core</title>
     <style>
         :root {
             --primary: #00f2fe;
             --secondary: #7000ff;
-            --text: #ffffff;
-            --bg: #000000;
+            --bg: #030303;
+            --glass: rgba(255, 255, 255, 0.05);
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            cursor: crosshair;
+            cursor: none; /* Custom cursor implementation */
         }
 
         body, html {
-            width: 100%;
-            height: 100%;
-            overflow: hidden; /* Lock the viewport */
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
             background: var(--bg);
-            font-family: 'Inter', -apple-system, sans-serif;
-            color: var(--text);
+            color: #fff;
+            font-family: 'Courier New', monospace;
         }
 
-        /* 100% Background Canvas */
-        #particleCanvas {
-            position: absolute;
+        /* Full Screen Background */
+        canvas {
+            position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
             z-index: 1;
         }
 
-        /* Main Content Overlay */
-        .container {
-            position: relative;
-            z-index: 2;
+        /* UI Overlays */
+        .overlay {
+            position: absolute;
             width: 100%;
             height: 100%;
+            z-index: 10;
+            pointer-events: none;
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.4) 100%);
-            pointer-events: none; /* Let clicks pass to canvas if needed, or re-enable for buttons */
+            border: 20px solid transparent;
+            background: radial-gradient(circle, transparent 20%, rgba(0,0,0,0.8) 100%);
         }
 
-        .content-box {
+        /* Sidebar Data Stream */
+        .sidebar {
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            pointer-events: all;
+        }
+
+        .data-node {
+            font-size: 10px;
+            color: var(--primary);
+            border-left: 2px solid var(--primary);
+            padding-left: 10px;
+            animation: flicker 2s infinite;
+        }
+
+        /* Central Hub */
+        .hub {
             text-align: center;
             pointer-events: all;
-            padding: 2rem;
         }
 
         h1 {
-            font-size: clamp(3rem, 10vw, 8rem);
+            font-size: 8vw;
             font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: -2px;
-            background: linear-gradient(to bottom, #fff, var(--primary));
+            margin: 0;
+            line-height: 0.8;
+            background: linear-gradient(45deg, #fff, var(--primary), var(--secondary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 30px rgba(0, 242, 254, 0.3));
-            animation: glitch 3s cubic-bezier(.25, .46, .45, .94) infinite;
+            filter: drop-shadow(0 0 20px rgba(0, 242, 254, 0.5));
         }
 
-        p {
-            font-size: 1.2rem;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            color: var(--primary);
-            margin-bottom: 2rem;
-            opacity: 0.8;
-            animation: tracking-in 2s ease-out;
-        }
-
-        /* Animated Button */
-        .btn {
-            background: transparent;
+        /* Reactive Cursor */
+        #cursor {
+            width: 40px;
+            height: 40px;
             border: 1px solid var(--primary);
-            color: var(--primary);
-            padding: 15px 40px;
-            font-size: 1rem;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            transition: transform 0.1s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #cursor::after {
+            content: '';
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        /* Dynamic Clock */
+        .clock {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            font-size: 2rem;
+            color: var(--secondary);
             font-weight: bold;
-            text-transform: uppercase;
+            text-shadow: 0 0 10px var(--secondary);
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .btn-core {
+            margin-top: 40px;
+            background: transparent;
+            color: white;
+            border: 1px solid white;
+            padding: 15px 50px;
+            letter-spacing: 5px;
+            transition: 0.4s;
             position: relative;
-            overflow: hidden;
-            transition: all 0.3s;
         }
 
-        .btn:hover {
-            background: var(--primary);
-            color: #000;
-            box-shadow: 0 0 50px var(--primary);
+        .btn-core:hover {
+            background: white;
+            color: black;
+            box-shadow: 0 0 30px white;
+            transform: scale(1.1);
         }
-
-        /* Scanline Effect */
-        .scanline {
-            width: 100%;
-            height: 100px;
-            z-index: 3;
-            background: linear-gradient(0deg, rgba(0, 242, 254, 0.1) 0%, transparent 100%);
-            position: absolute;
-            top: -100px;
-            animation: scan 4s linear infinite;
-            pointer-events: none;
-        }
-
-        /* Animations */
-        @keyframes scan {
-            0% { top: -100px; }
-            100% { top: 100%; }
-        }
-
-        @keyframes glitch {
-            0% { transform: translate(0); }
-            20% { transform: translate(-2px, 2px); }
-            40% { transform: translate(-2px, -2px); }
-            60% { transform: translate(2px, 2px); }
-            80% { transform: translate(2px, -2px); }
-            100% { transform: translate(0); }
-        }
-
-        @keyframes tracking-in {
-            from { letter-spacing: -10px; opacity: 0; }
-            to { letter-spacing: 4px; opacity: 0.8; }
-        }
-
-        .hud-element {
-            position: absolute;
-            padding: 20px;
-            font-family: monospace;
-            font-size: 10px;
-            color: var(--primary);
-            text-transform: uppercase;
-            pointer-events: none;
-        }
-        .top-left { top: 0; left: 0; border-left: 2px solid var(--primary); border-top: 2px solid var(--primary); margin: 20px; }
-        .bottom-right { bottom: 0; right: 0; border-right: 2px solid var(--primary); border-bottom: 2px solid var(--primary); margin: 20px; }
     </style>
 </head>
 <body>
 
-    <div class="scanline"></div>
-    <canvas id="particleCanvas"></canvas>
+    <div id="cursor"></div>
+    
+    <div class="overlay">
+        <div class="clock" id="liveClock">00:00:00</div>
+        
+        <div class="sidebar">
+            <div class="data-node">CPU_LOAD: 24%</div>
+            <div class="data-node">NEURAL_SYNC: ACTIVE</div>
+            <div class="data-node">IP_PROXY: REDACTED</div>
+            <div class="data-node">LATENCY: 0.002ms</div>
+        </div>
 
-    <div class="container">
-        <div class="hud-element top-left">System.Status: Active<br>Node: iPlus200_Core</div>
-        <div class="hud-element bottom-right">© 2026 iPlus200<br>Encryption: 100% Verified</div>
-
-        <div class="content-box">
-            <p>Next-Gen Automation</p>
-            <h1>iPlus200</h1>
-            <button class="btn">Initialize Interface</button>
+        <div class="hub">
+            <h1 id="mainTitle">IPLUS200</h1>
+            <p style="letter-spacing: 15px; font-size: 12px; margin-top: 10px;">QUANTUM INTERFACE v4.0</p>
+            <button class="btn-core">ENTER VOID</button>
         </div>
     </div>
 
+    <canvas id="mainCanvas"></canvas>
+
     <script>
-        const canvas = document.getElementById('particleCanvas');
+        const canvas = document.getElementById('mainCanvas');
         const ctx = canvas.getContext('2d');
-
+        const cursor = document.getElementById('cursor');
+        const liveClock = document.getElementById('liveClock');
+        
+        let mouse = { x: -100, y: -100, radius: 150 };
         let particles = [];
-        const particleCount = 150;
 
-        function resize() {
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            cursor.style.left = e.clientX - 20 + 'px';
+            cursor.style.top = e.clientY - 20 + 'px';
+        });
+
+        function init() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
-        }
-
-        window.addEventListener('resize', resize);
-        resize();
-
-        class Particle {
-            constructor() {
-                this.init();
-            }
-
-            init() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 2;
-                this.vy = (Math.random() - 0.5) * 2;
-                this.size = Math.random() * 2 + 1;
-                this.color = Math.random() > 0.5 ? '#00f2fe' : '#7000ff';
-            }
-
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-
-                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-            }
-
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.fill();
-            }
-        }
-
-        function createParticles() {
-            for (let i = 0; i < particleCount; i++) {
+            particles = [];
+            for (let i = 0; i < 200; i++) {
                 particles.push(new Particle());
             }
         }
 
-        function drawLines() {
-            for (let i = 0; i < particles.length; i++) {
-                for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.baseX = this.x;
+                this.baseY = this.y;
+                this.size = Math.random() * 3 + 1;
+                this.density = (Math.random() * 30) + 1;
+            }
 
-                    if (distance < 150) {
-                        ctx.beginPath();
-                        ctx.strokeStyle = `rgba(0, 242, 254, ${1 - distance / 150})`;
-                        ctx.lineWidth = 0.5;
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.stroke();
+            draw() {
+                ctx.fillStyle = 'rgba(0, 242, 254, 0.8)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            update() {
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                let forceDirectionX = dx / distance;
+                let forceDirectionY = dy / distance;
+                let maxDistance = mouse.radius;
+                let force = (maxDistance - distance) / maxDistance;
+                let directionX = forceDirectionX * force * this.density;
+                let directionY = forceDirectionY * force * this.density;
+
+                if (distance < mouse.radius) {
+                    this.x -= directionX;
+                    this.y -= directionY;
+                } else {
+                    if (this.x !== this.baseX) {
+                        let dx = this.x - this.baseX;
+                        this.x -= dx / 10;
+                    }
+                    if (this.y !== this.baseY) {
+                        let dy = this.y - this.baseY;
+                        this.y -= dy / 10;
                     }
                 }
             }
@@ -234,21 +238,42 @@
 
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            particles.forEach(p => {
-                p.update();
-                p.draw();
-            });
-
-            drawLines();
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].draw();
+                particles[i].update();
+            }
+            connect();
             requestAnimationFrame(animate);
         }
 
-        createParticles();
-        animate();
+        function connect() {
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a; b < particles.length; b++) {
+                    let dx = particles[a].x - particles[b].x;
+                    let dy = particles[a].y - particles[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
 
-        // Lucide Icons Initialization
-        lucide.createIcons();
+                    if (distance < 100) {
+                        ctx.strokeStyle = `rgba(112, 0, 255, ${1 - distance/100})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        // Live Clock Logic
+        setInterval(() => {
+            const now = new Date();
+            liveClock.innerText = now.toTimeString().split(' ')[0];
+        }, 1000);
+
+        window.addEventListener('resize', init);
+        init();
+        animate();
     </script>
 </body>
 </html>
