@@ -1,27 +1,23 @@
-# iPlus200 Landing Page
+# iPlus200 | Full-Screen Living UI
 
-A high-performance, visually dynamic landing page built for the **iPlus200** ecosystem. This project focuses on "Continuous Vitality"—ensuring the interface feels active and responsive even when the user isn't interacting.
+A 100% Viewport-Height (VH) and 100% Viewport-Width (VW) landing page built for high-impact presence. It utilizes a custom Canvas particle engine to ensure the page remains "alive" at 60fps without CSS bloat.
 
-## 🚀 Key Features
+## 🧬 Architectural Highlights
 
--   **Autonomous Background Orbs**: Uses CSS keyframe animations and JS mouse-tracking to create a living background depth.
--   **Neural UI Design**: A dark-mode aesthetic utilizing glassmorphism and high-contrast neon accents.
--   **Scroll-Triggered Lifecycle**: Leverages AOS (Animate On Scroll) with mirroring enabled, so elements re-animate throughout the user journey.
--   **Micro-Interactions**: 
-    -   Continuous "Shine" gradients on Call-to-Action buttons.
-    -   Breathing/Pulse animations on primary typography.
-    -   Dynamic text-shadow shifting on the brand logo.
+* **Zero-Scroll Layout**: Designed as a single-view immersive dashboard.
+* **Canvas Particle Engine**: A lightweight JavaScript simulation that calculates real-time vector connections between floating nodes.
+* **Glitch Typography**: CSS-based jitter animations to give it a high-tech, "unstable" digital energy.
+* **HUD Elements**: Static corner-anchored data points to reinforce the "system interface" aesthetic.
+* **Adaptive Sizing**: Uses `clamp()` and `resize` listeners to ensure the experience is identical on a 13" MacBook or a 4K monitor.
 
-## 🛠️ Tech Stack
+## 🕹️ Interactions
 
--   **HTML5/CSS3**: Structured with semantic tags and advanced CSS variables for easy theme management.
--   **JavaScript (Vanilla)**: Handles real-time mouse tracking and heartbeat intervals to keep the DOM active.
--   **Lucide Icons**: Implementation of lightweight, high-clarity vector icons.
--   **AOS Library**: Manages complex scroll-reveal logic without heavy performance overhead.
+1.  **Particle Web**: Nodes automatically connect when in proximity.
+2.  **Scanline Sweep**: A periodic vertical gradient that mimics old-school CRT data refreshes.
+3.  **Crosshair Cursor**: Standard pointer replaced with a precise targeting reticle.
 
-## 📂 Project Structure
+## 🛠️ Configuration
 
-```text
-iPlus200/
-├── index.html   # Main entry point (includes inline CSS & JS)
-└── README.md    # Project documentation
+Adjust the `particleCount` variable in the script tag to scale the complexity:
+- **Low End**: 50 particles
+- **High End**: 250+ particles (Requires higher GPU/CPU overhead)
