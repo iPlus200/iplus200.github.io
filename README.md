@@ -1,23 +1,17 @@
-# iPlus200 | Full-Screen Living UI
+## 🌌 Interaction Mechanics
 
-A 100% Viewport-Height (VH) and 100% Viewport-Width (VW) landing page built for high-impact presence. It utilizes a custom Canvas particle engine to ensure the page remains "alive" at 60fps without CSS bloat.
+### 1. The Magnetic Particle Field
+The background consists of 200 autonomous nodes. Each node possesses a `baseX` and `baseY` (its home coordinates). 
+- **Repulsion:** When the mouse enters the `radius` (150px) of a particle, the particle calculates the vector away from the mouse and accelerates.
+- **Elastic Return:** Once the mouse leaves the area, the particle uses an easing function to slide back to its original "base" position, creating a rubber-band effect.
 
-## 🧬 Architectural Highlights
+### 2. Neural Connection Logic
+The `connect()` function runs a nested loop to calculate the proximity of every particle to its neighbors. If they fall within 100px, a stroke is drawn with opacity tied to their distance, simulating a firing neural network.
 
-* **Zero-Scroll Layout**: Designed as a single-view immersive dashboard.
-* **Canvas Particle Engine**: A lightweight JavaScript simulation that calculates real-time vector connections between floating nodes.
-* **Glitch Typography**: CSS-based jitter animations to give it a high-tech, "unstable" digital energy.
-* **HUD Elements**: Static corner-anchored data points to reinforce the "system interface" aesthetic.
-* **Adaptive Sizing**: Uses `clamp()` and `resize` listeners to ensure the experience is identical on a 13" MacBook or a 4K monitor.
+### 3. HUD System
+- **Sidebar Nodes:** Constant CSS flicker animations to simulate data processing.
+- **Clock:** A real-time system clock to ground the "live" aspect of the site.
+- **Custom Cursor:** Replaces the default OS pointer with a tech-reticle that follows the mouse with slight lag for a "fluid" feel.
 
-## 🕹️ Interactions
-
-1.  **Particle Web**: Nodes automatically connect when in proximity.
-2.  **Scanline Sweep**: A periodic vertical gradient that mimics old-school CRT data refreshes.
-3.  **Crosshair Cursor**: Standard pointer replaced with a precise targeting reticle.
-
-## 🛠️ Configuration
-
-Adjust the `particleCount` variable in the script tag to scale the complexity:
-- **Low End**: 50 particles
-- **High End**: 250+ particles (Requires higher GPU/CPU overhead)
+## ⚙️ Performance Note
+This page renders a complex connection web every frame. If performance stutters on older machines, decrease the `for` loop count in the `init()` function from `200` to `100`.
